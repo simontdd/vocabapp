@@ -1,0 +1,18 @@
+{
+  "name": "VocabIngé — Anglais Ingénieur",
+  "short_name": "VocabIngé",
+  "description": "Révision continue de vocabulaire anglais technique, mots de liaison et expressions naturelles.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

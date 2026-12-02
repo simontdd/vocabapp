@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="256" rx="112" fill="url(#shine)"/>
+
+  <!-- Stylized open book / flashcard stack -->
+  <g fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left page -->
+    <path d="M256 168 C215 142, 152 138, 112 152 L112 344 C152 330, 215 334, 256 360 Z" fill="#ffffff" fill-opacity="0.12"/>
+    <!-- Right page -->
+    <path d="M256 168 C297 142, 360 138, 400 152 L400 344 C360 330, 297 334, 256 360 Z" fill="#ffffff" fill-opacity="0.22"/>
+    <!-- Center spine -->
+    <line x1="256" y1="168" x2="256" y2="360"/>
+  </g>
+
+  <!-- Subtle engineering spark / gear dot at top -->
+  <circle cx="256" cy="108" r="16" fill="#38bdf8"/>
+</svg>
