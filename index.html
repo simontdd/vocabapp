@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090b" />
+  <title>VocabIngé — Anglais Ingénieur</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          animation: {
+            'card-in': 'cardIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'fade-in': 'fadeIn 0.18s ease-out forwards',
+          },
+          keyframes: {
+            cardIn: {
+              '0%': { opacity: '0', transform: 'translateY(8px) scale(0.985)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Custom scrollbar & iOS tap polish */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Safe area padding for iPhone notch / home indicator */
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0.75rem);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30">
+
+  <!-- ==================== DESKTOP / TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <span class="font-bold tracking-tight text-base text-zinc-100">VocabIngé</span>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden sm:flex items-center gap-1 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800">
+        <button data-tab="review" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Réviser</button>
+        <button data-tab="library" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Bibliothèque</button>
+        <button data-tab="settings" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Importer & Réglages</button>
+      </nav>
+
+      <!-- Live Session Counter -->
+      <div class="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5">
+        <span class="text-xs text-zinc-400">Révisés :</span>
+        <span id="session-count" class="text-sm font-bold text-indigo-400 tabular-nums">0</span>
+        <button id="reset-session-btn" title="Réinitialiser le compteur de session" class="ml-0.5 p-1 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-24 sm:pb-10">
+
+    <!-- ==================== TAB 1: REVIEW ==================== -->
+    <section id="tab-review" class="tab-panel space-y-4">
+      <!-- Live Status Counters Bar -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">Nouveaux</p>
+            <p id="stat-new" class="text-lg font-bold text-sky-400 tabular-nums">0</p>
+          </div>
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400/80 shadow-[0_0_8px_rgba(56,189,248,0.5)]"></span>
+        </div>
+        <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">En cours</p>
+            <p id="stat-learning" class="text-lg font-bold text-amber-400 tabular-nums">0</p>
+          </div>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80 shadow-[0_0_8px_rgba(251,191,36,0.5)]"></span>
+        </div>
+        <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl px-3 py-2.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">Appris</p>
+            <p id="stat-learned" class="text-lg font-bold text-emerald-400 tabular-nums">0</p>
+          </div>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80 shadow-[0_0_8px_rgba(52,211,153,0.5)]"></span>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills & Direction Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button data-cat="all" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all">Tout</button>
+          <button data-cat="tech" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all">Technique</button>
+          <button data-cat="linking" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all">Mots de liaison</button>
+          <button data-cat="expressions" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all">Équivalents FR→EN</button>
+        </div>
+
+        <button id="direction-toggle" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors">
+          <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+          </svg>
+          <span id="direction-label">FR → EN</span>
+        </button>
+      </div>
+
+      <!-- Flashcard Container -->
+      <div id="flashcard-area" class="pt-1">
+        <!-- Empty state if category has 0 words -->
+        <div id="empty-deck" class="hidden bg-zinc-900/60 border border-zinc-800 rounded-3xl p-8 text-center space-y-3">
+          <p class="text-zinc-300 font-medium">Aucun mot dans cette catégorie.</p>
+          <p class="text-sm text-zinc-500">Ajoute des mots depuis la Bibliothèque ou l'onglet Importer.</p>
+        </div>
+
+        <!-- Active Card -->
+        <div id="flashcard" class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 sm:p-7 shadow-2xl shadow-black/40 min-h-[300px] sm:min-h-[330px] flex flex-col justify-between cursor-pointer select-none transition-colors hover:border-zinc-700/80">
+          <!-- Card Header: Badges & Streak Dots -->
+          <div class="flex items-center justify-between gap-2">
+            <span id="card-category-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide uppercase">Technique</span>
+            <div class="flex items-center gap-2.5">
+              <div id="card-streak-dots" class="flex items-center gap-1" title="Progression de validation"></div>
+              <span id="card-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold">Nouveau</span>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="my-6 text-center space-y-5">
+            <!-- Prompt -->
+            <div>
+              <p id="card-prompt-lang" class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold mb-2">Français</p>
+              <h1 id="card-prompt" class="text-2xl sm:text-3xl font-bold text-white leading-snug tracking-tight"></h1>
+            </div>
+
+            <!-- Revealed Back Content -->
+            <div id="card-back" class="hidden pt-5 border-t border-zinc-800/90 space-y-4 animate-fade-in">
+              <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                <p id="card-answer" class="text-2xl sm:text-3xl font-bold text-indigo-400 leading-snug"></p>
+                <button id="speak-btn" type="button" title="Écouter la prononciation (EN)" class="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 active:scale-95 transition-all">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Example sentence -->
+              <div id="card-example-box" class="bg-zinc-950/70 border border-zinc-800/80 rounded-2xl px-4 py-3 text-left">
+                <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">Exemple en contexte</p>
+                <p id="card-example" class="text-sm sm:text-base text-zinc-200 italic leading-relaxed"></p>
+              </div>
+
+              <!-- Optional note -->
+              <p id="card-note" class="hidden text-xs sm:text-sm text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2 text-left"></p>
+            </div>
+          </div>
+
+          <!-- Tap hint (when front) -->
+          <div id="card-tap-hint" class="text-center text-xs text-zinc-500">
+            Touche la carte ou appuie sur <kbd class="hidden sm:inline px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[10px]">Espace</kbd> pour révéler
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-4">
+          <!-- Reveal Button -->
+          <button id="reveal-btn" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-indigo-600/25 transition-all">
+            Voir la réponse
+          </button>
+
+          <!-- Evaluation Buttons (Shown after reveal) -->
+          <div id="eval-buttons" class="hidden grid grid-cols-2 gap-3">
+            <button id="btn-wrong" class="py-4 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-base active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-0.5">
+              <span>À revoir</span>
+              <span class="hidden sm:inline text-[10px] text-rose-400/70 font-normal">← ou 1</span>
+            </button>
+            <button id="btn-right" class="py-4 px-4 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-300 font-semibold text-base active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-0.5">
+              <span>Je l'avais</span>
+              <span class="hidden sm:inline text-[10px] text-emerald-400/70 font-normal">→ ou 2</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIBRARY ==================== -->
+    <section id="tab-library" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Bibliothèque</h2>
+          <p id="lib-total-subtitle" class="text-xs text-zinc-400">0 mots enregistrés</p>
+        </div>
+        <button id="open-add-modal-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/20 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Ajouter un mot
+        </button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="relative sm:col-span-1">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input id="lib-search" type="text" placeholder="Rechercher FR / EN..." class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <select id="lib-cat-filter" class="px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-indigo-500">
+          <option value="all">Toutes les catégories</option>
+          <option value="tech">Technique</option>
+          <option value="linking">Mots de liaison</option>
+          <option value="expressions">Équivalents FR→EN</option>
+        </select>
+        <select id="lib-status-filter" class="px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-indigo-500">
+          <option value="all">Tous les statuts</option>
+          <option value="new">Nouveaux</option>
+          <option value="learning">En cours</option>
+          <option value="learned">Appris</option>
+        </select>
+      </div>
+
+      <!-- Words List -->
+      <div id="lib-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: IMPORT & SETTINGS ==================== -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <!-- Batch JSON Import -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h2 class="text-lg font-bold text-white">Importer des mots (JSON)</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Colle un tableau JSON généré pour ajouter de nouveaux mots sans écraser ta progression.</p>
+          </div>
+          <button id="copy-json-format-btn" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition-colors">
+            Copier le format JSON
+          </button>
+        </div>
+
+        <textarea id="json-import-input" rows="5" placeholder='[{"fr": "compromis", "en": "trade-off", "category": "tech", "example": "Design is always a trade-off.", "note": "Très courant en ingénierie"}]' class="w-full p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
+
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <button id="run-import-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all">
+            Importer la liste
+          </button>
+          <p id="import-feedback" class="text-xs font-medium"></p>
+        </div>
+      </div>
+
+      <!-- Learning Settings -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-white">Réglages d'apprentissage</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Personnalise le seuil de validation et les probabilités de tirage.</p>
+        </div>
+
+        <!-- Threshold -->
+        <div class="space-y-2">
+          <label class="text-sm font-medium text-zinc-200">Validations requises pour passer en "Appris"</label>
+          <div class="grid grid-cols-3 gap-2.5" id="threshold-selector">
+            <button data-val="3" class="threshold-btn py-2.5 rounded-xl border text-sm font-semibold transition-all">3 fois</button>
+            <button data-val="4" class="threshold-btn py-2.5 rounded-xl border text-sm font-semibold transition-all">4 fois</button>
+            <button data-val="5" class="threshold-btn py-2.5 rounded-xl border text-sm font-semibold transition-all">5 fois</button>
+          </div>
+        </div>
+
+        <!-- Probability Weights -->
+        <div class="space-y-3 pt-2 border-t border-zinc-800">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-zinc-200">Probabilités de tirage</span>
+            <button id="reset-weights-btn" class="text-xs text-indigo-400 hover:text-indigo-300">Défaut (30 / 50 / 20)</button>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-sky-400 font-medium">Nouveaux</span>
+                <span id="weight-new-val" class="font-mono text-zinc-300">30%</span>
+              </div>
+              <input id="weight-new" type="range" min="0" max="100" step="5" class="w-full accent-sky-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-amber-400 font-medium">En cours</span>
+                <span id="weight-learning-val" class="font-mono text-zinc-300">50%</span>
+              </div>
+              <input id="weight-learning" type="range" min="0" max="100" step="5" class="w-full accent-amber-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-emerald-400 font-medium">Appris</span>
+                <span id="weight-learned-val" class="font-mono text-zinc-300">20%</span>
+              </div>
+              <input id="weight-learned" type="range" min="0" max="100" step="5" class="w-full accent-emerald-400" />
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-500">Les poids sont automatiquement normalisés entre les catégories non vides.</p>
+        </div>
+      </div>
+
+      <!-- Full Backup & Restore -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Sauvegarde complète</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Exporte toute ta base et ta progression pour la transférer ou la sécuriser.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button id="export-file-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-100 transition-colors">
+            Télécharger (.json)
+          </button>
+          <button id="copy-backup-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-100 transition-colors">
+            Copier la sauvegarde
+          </button>
+          <label class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-indigo-300 cursor-pointer transition-colors">
+            Restaurer un fichier
+            <input id="restore-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/90 pb-safe">
+    <div class="grid grid-cols-3 h-16">
+      <button data-tab="review" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+        <span>Réviser</span>
+      </button>
+      <button data-tab="library" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span>Bibliothèque</span>
+      </button>
+      <button data-tab="settings" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+        </svg>
+        <span>Importer</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== ADD / EDIT WORD MODAL ==================== -->
+  <div id="word-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl animate-card-in">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-bold text-white">Ajouter un mot</h3>
+        <button id="close-word-modal" class="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="word-form" class="space-y-3.5">
+        <input type="hidden" id="word-id" />
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Français *</label>
+          <input id="word-fr" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Anglais *</label>
+          <input id="word-en" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Catégorie</label>
+          <select id="word-category" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="tech">Technique & Ingénierie</option>
+            <option value="linking">Mots de liaison</option>
+            <option value="expressions">Équivalents FR → EN</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Phrase d'exemple (EN)</label>
+          <input id="word-example" type="text" placeholder="Ex: We need to reduce backlash in the gearbox." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Note / nuance (optionnel)</label>
+          <input id="word-note" type="text" placeholder="Ex: Plus naturel à l'oral" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-word-modal" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-200">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM DELETE MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-card-in">
+      <h3 class="text-base font-bold text-white">Supprimer ce mot ?</h3>
+      <p id="confirm-modal-text" class="text-sm text-zinc-400"></p>
+      <div class="flex justify-end gap-2">
+        <button id="cancel-confirm-btn" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-200">Annuler</button>
+        <button id="accept-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl bg-zinc-800 border border-zinc-700 text-sm font-medium text-white shadow-xl"></div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -------------------- CONSTANTS & STARTER PACK -------------------- */
+      const STORAGE_KEYS = {
+        WORDS: 'vocabinge_words_v1',
+        SETTINGS: 'vocabinge_settings_v1',
+        SESSION: 'vocabinge_session_v1',
+      };
+
+      const CATEGORY_META = {
+        tech: { label: 'Technique', badgeClass: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/25' },
+        linking: { label: 'Liaison', badgeClass: 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/25' },
+        expressions: { label: 'FR → EN', badgeClass: 'bg-teal-500/15 text-teal-300 border border-teal-500/25' },
+      };
+
+      const STATUS_META = {
+        new: { label: 'Nouveau', badgeClass: 'bg-sky-500/15 text-sky-300 border border-sky-500/25' },
+        learning: { label: 'En cours', badgeClass: 'bg-amber-500/15 text-amber-300 border border-amber-500/25' },
+        learned: { label: 'Appris', badgeClass: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' },
+      };
+
+      const DEFAULT_SETTINGS = {
+        threshold: 4,
+        weights: { new: 30, learning: 50, learned: 20 },
+        direction: 'fr-en', // 'fr-en' | 'en-fr'
+        activeCategory: 'all',
+      };
+
+      const STARTER_PACK = [
+        // 14 Technique & Ingénierie
+        { fr: "jeu mécanique", en: "backlash", category: "tech", example: "We need to reduce backlash in the gearbox to improve positioning accuracy.", note: "Très utilisé en mécanique et robotique." },
+        { fr: "compromis (technique)", en: "trade-off", category: "tech", example: "There is always a trade-off between battery life and processing power.", note: "Indispensable en revue de design." },
+        { fr: "goulot d'étranglement", en: "bottleneck", category: "tech", example: "Memory bandwidth is currently the main bottleneck in our pipeline.", note: "S'utilise aussi bien en prod qu'en logiciel." },
+        { fr: "débit / cadence de traitement", en: "throughput", category: "tech", example: "The new conveyor increased our factory throughput by 25%.", note: "" },
+        { fr: "chaîne de cotes / cumul de tolérances", en: "tolerance stack-up", category: "tech", example: "We ran a tolerance stack-up analysis before sending the part to machining.", note: "" },
+        { fr: "raideur / rigidité", en: "stiffness", category: "tech", example: "Carbon fiber offers high stiffness at a very low weight.", note: "Ne pas confondre avec strength (résistance)." },
+        { fr: "limite d'élasticité", en: "yield strength", category: "tech", example: "The stress must remain well below the material's yield strength.", note: "" },
+        { fr: "actionneur", en: "actuator", category: "tech", example: "The linear actuator adjusts the valve opening in real time.", note: "" },
+        { fr: "hystérésis", en: "hysteresis", category: "tech", example: "The sensor shows slight hysteresis when cycling between high and low pressure.", note: "" },
+        { fr: "porte-à-faux", en: "cantilever / overhang", category: "tech", example: "Avoid excessive overhang when designing parts for 3D printing.", note: "Cantilever pour une poutre encastrée-libre." },
+        { fr: "surcharge (calcul/système)", en: "overhead", category: "tech", example: "Adding encryption introduces minimal computational overhead.", note: "" },
+        { fr: "preuve de concept / démonstrateur", en: "proof of concept (PoC)", category: "tech", example: "We built a quick proof of concept to validate the optical sensor.", note: "" },
+        { fr: "reproductibilité", en: "repeatability", category: "tech", example: "High repeatability is critical for automated assembly lines.", note: "À distinguer de accuracy (justesse)." },
+        { fr: "dissipateur thermique", en: "heat sink", category: "tech", example: "We mounted an aluminum heat sink directly onto the power regulator.", note: "" },
+
+        // 10 Mots de liaison
+        { fr: "bien que / quoique", en: "albeit", category: "linking", example: "The prototype works well, albeit slightly slower than expected.", note: "Suivi d'un adjectif ou groupe nominal, pas d'un verbe conjugué." },
+        { fr: "alors que / tandis que", en: "whereas", category: "linking", example: "Aluminum is lightweight, whereas steel provides better fatigue resistance.", note: "Idéal pour comparer deux options." },
+        { fr: "d'où / par conséquent", en: "hence", category: "linking", example: "The sensor drifted over time, hence the need for periodic calibration.", note: "Soutenu et concis." },
+        { fr: "de plus / en outre", en: "furthermore", category: "linking", example: "Furthermore, the new supplier can cut lead times in half.", note: "" },
+        { fr: "néanmoins / toutefois", en: "nonetheless", category: "linking", example: "The test failed; nonetheless, we gathered valuable data.", note: "" },
+        { fr: "à l'inverse / inversement", en: "conversely", category: "linking", example: "Increasing the gain speeds up response; conversely, it may cause oscillations.", note: "" },
+        { fr: "au vu de / compte tenu de", en: "in light of", category: "linking", example: "In light of the recent test results, we should revise the thermal model.", note: "" },
+        { fr: "d'un autre côté / par ailleurs", en: "on the flip side", category: "linking", example: "It's more expensive; on the flip side, maintenance is almost zero.", note: "Très naturel à l'oral en réunion." },
+        { fr: "par conséquent", en: "consequently", category: "linking", example: "The shipment was delayed; consequently, we pushed back the integration phase.", note: "" },
+        { fr: "malgré / nonobstant", en: "notwithstanding", category: "linking", example: "Notwithstanding the tight deadline, the team delivered a solid release.", note: "Registre formel / écrit." },
+
+        // 12 Équivalents FR -> EN
+        { fr: "du coup", en: "so / as a result", category: "expressions", example: "The server crashed, so we had to rerun the simulation.", note: "Évite de traduire littéralement." },
+        { fr: "en gros", en: "basically / long story short", category: "expressions", example: "Long story short, we need to redesign the bracket.", note: "Parfait pour résumer à l'oral." },
+        { fr: "tant qu'à faire", en: "might as well", category: "expressions", example: "Since we're opening the housing, we might as well replace the gasket.", note: "" },
+        { fr: "quitte à", en: "even if it means", category: "expressions", example: "Let's fix the root cause now, even if it means delaying the release by two days.", note: "" },
+        { fr: "au final", en: "at the end of the day / ultimately", category: "expressions", example: "At the end of the day, reliability matters more than raw speed.", note: "" },
+        { fr: "par contre", en: "on the other hand / however", category: "expressions", example: "The UI is great; on the other hand, the export feature is quite slow.", note: "" },
+        { fr: "autant dire que", en: "needless to say", category: "expressions", example: "Needless to say, we can't ship the product without passing safety tests.", note: "" },
+        { fr: "ça vaut le coup", en: "it's worth it", category: "expressions", example: "Automating these tests takes time upfront, but it's definitely worth it.", note: "" },
+        { fr: "à vrai dire", en: "to be honest / strictly speaking", category: "expressions", example: "To be honest, I haven't had time to review the schematics yet.", note: "" },
+        { fr: "histoire de", en: "just to / so as to", category: "expressions", example: "Let's run one more check just to be on the safe side.", note: "" },
+        { fr: "mine de rien", en: "believe it or not / subtly enough", category: "expressions", example: "Believe it or not, that tiny change saved us 15% in power consumption.", note: "" },
+        { fr: "du moins", en: "at least", category: "expressions", example: "The issue is resolved, at least for the current hardware revision.", note: "" },
+      ];
+
+      /* -------------------- STATE -------------------- */
+      let words = [];
+      let settings = structuredClone(DEFAULT_SETTINGS);
+      let sessionCount = 0;
+      let currentCard = null;
+      let isRevealed = false;
+      let recentIds = []; // Cooldown queue of last 2-3 cards
+      let activeTab = 'review';
+      let pendingDeleteId = null;
+
+      /* -------------------- STORAGE HELPERS -------------------- */
+      function generateId() {
+        return 'w_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function loadState() {
+        try {
+          const savedWords = localStorage.getItem(STORAGE_KEYS.WORDS);
+          if (savedWords) {
+            words = JSON.parse(savedWords);
+          } else {
+            words = STARTER_PACK.map((item) => ({
+              id: generateId(),
+              fr: item.fr,
+              en: item.en,
+              category: item.category,
+              example: item.example || '',
+              note: item.note || '',
+              status: 'new',
+              streak: 0,
+            }));
+            saveWords();
+          }
+
+          const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (savedSettings) {
+            const parsed = JSON.parse(savedSettings);
+            settings = {
+              ...DEFAULT_SETTINGS,
+              ...parsed,
+              weights: { ...DEFAULT_SETTINGS.weights, ...(parsed.weights || {}) },
+            };
+          }
+
+          const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+          sessionCount = savedSession ? parseInt(savedSession, 10) || 0 : 0;
+        } catch (err) {
+          console.error('Erreur chargement localStorage:', err);
+        }
+      }
+
+      function saveWords() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(words));
+        } catch (err) {
+          console.error('Erreur sauvegarde mots:', err);
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        } catch (err) {
+          console.error('Erreur sauvegarde réglages:', err);
+        }
+      }
+
+      function saveSession() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SESSION, String(sessionCount));
+        } catch (err) {
+          console.error('Erreur sauvegarde session:', err);
+        }
+      }
+
+      /* -------------------- TOAST -------------------- */
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        inner.textContent = message;
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2400);
+      }
+
+      /* -------------------- CLIPBOARD HELPER -------------------- */
+      function copyTextToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copié dans le presse-papiers');
+        } catch (err) {
+          showToast('Impossible de copier automatiquement');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      /* -------------------- SPEECH SYNTHESIS -------------------- */
+      function speakEnglish(text) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Synthèse vocale non supportée sur ce navigateur');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          // Clean parenthetical hints for cleaner pronunciation
+          const cleanText = text.split('/')[0].replace(/\(.*?\)/g, '').trim();
+          const utterance = new SpeechSynthesisUtterance(cleanText);
+          utterance.lang = 'en-US';
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          console.error('Speech error:', err);
+        }
+      }
+
+      /* -------------------- WEIGHTED PROBABILITY ENGINE -------------------- */
+      function getFilteredWords() {
+        if (settings.activeCategory === 'all') return words;
+        return words.filter((w) => w.category === settings.activeCategory);
+      }
+
+      function drawNextCard() {
+        const pool = getFilteredWords();
+        if (pool.length === 0) {
+          currentCard = null;
+          renderCard();
+          return;
+        }
+
+        // Apply cooldown of last 2-3 cards when pool size allows
+        const cooldownSize = pool.length > 4 ? 3 : pool.length > 2 ? 2 : pool.length > 1 ? 1 : 0;
+        const activeCooldown = recentIds.slice(-cooldownSize);
+        let eligible = pool.filter((w) => !activeCooldown.includes(w.id));
+        if (eligible.length === 0) eligible = pool;
+
+        // Group eligible cards by status
+        const groups = {
+          new: eligible.filter((w) => w.status === 'new'),
+          learning: eligible.filter((w) => w.status === 'learning'),
+          learned: eligible.filter((w) => w.status === 'learned'),
+        };
+
+        // Compute normalized weights for non-empty groups
+        const candidates = [];
+        let totalWeight = 0;
+        for (const status of ['new', 'learning', 'learned']) {
+          if (groups[status].length > 0) {
+            const w = Math.max(0, Number(settings.weights[status]) || 0);
+            candidates.push({ status, weight: w });
+            totalWeight += w;
+          }
+        }
+
+        let chosenStatus = candidates[0].status;
+        if (totalWeight > 0) {
+          let r = Math.random() * totalWeight;
+          for (const c of candidates) {
+            r -= c.weight;
+            if (r <= 0) {
+              chosenStatus = c.status;
+              break;
+            }
+          }
+        } else {
+          // Fallback if all configured weights are 0
+          chosenStatus = candidates[Math.floor(Math.random() * candidates.length)].status;
+        }
+
+        const bucket = groups[chosenStatus];
+        currentCard = bucket[Math.floor(Math.random() * bucket.length)];
+        isRevealed = false;
+        renderCard();
+      }
+
+      /* -------------------- LEARNING PROGRESSION -------------------- */
+      function evaluateCard(isCorrect) {
+        if (!currentCard) return;
+
+        const target = settings.threshold;
+        const card = words.find((w) => w.id === currentCard.id);
+        if (!card) return;
+
+        if (card.status === 'new') {
+          card.status = 'learning';
+          card.streak = isCorrect ? 1 : 0;
+        } else if (card.status === 'learning') {
+          if (isCorrect) {
+            card.streak += 1;
+            if (card.streak >= target) {
+              card.status = 'learned';
+            }
+          } else {
+            card.streak = Math.max(0, card.streak - 1);
+          }
+        } else if (card.status === 'learned') {
+          if (!isCorrect) {
+            card.status = 'learning';
+            card.streak = Math.max(1, target - 2);
+          }
+        }
+
+        // Update cooldown queue & session counter
+        recentIds.push(card.id);
+        if (recentIds.length > 5) recentIds.shift();
+
+        sessionCount += 1;
+        saveWords();
+        saveSession();
+        updateStatsUI();
+        drawNextCard();
+      }
+
+      /* -------------------- RENDERING: REVIEW -------------------- */
+      function updateStatsUI() {
+        const filtered = getFilteredWords();
+        document.getElementById('stat-new').textContent = filtered.filter((w) => w.status === 'new').length;
+        document.getElementById('stat-learning').textContent = filtered.filter((w) => w.status === 'learning').length;
+        document.getElementById('stat-learned').textContent = filtered.filter((w) => w.status === 'learned').length;
+        document.getElementById('session-count').textContent = sessionCount;
+      }
+
+      function renderStreakDots(card) {
+        const container = document.getElementById('card-streak-dots');
+        container.innerHTML = '';
+        const target = settings.threshold;
+        const filled = card.status === 'learned' ? target : Math.min(card.streak, target);
+
+        for (let i = 0; i < target; i++) {
+          const dot = document.createElement('span');
+          const isFilled = i < filled;
+          dot.className = `w-2 h-2 rounded-full transition-colors ${
+            isFilled
+              ? card.status === 'learned'
+                ? 'bg-emerald-400'
+                : 'bg-amber-400'
+              : 'bg-zinc-700'
+          }`;
+          container.appendChild(dot);
+        }
+      }
+
+      function renderCard() {
+        const emptyEl = document.getElementById('empty-deck');
+        const cardEl = document.getElementById('flashcard');
+        const revealBtn = document.getElementById('reveal-btn');
+        const evalBtns = document.getElementById('eval-buttons');
+
+        if (!currentCard) {
+          emptyEl.classList.remove('hidden');
+          cardEl.classList.add('hidden');
+          revealBtn.classList.add('hidden');
+          evalBtns.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        cardEl.classList.remove('hidden');
+
+        // Re-trigger subtle entrance animation
+        cardEl.classList.remove('animate-card-in');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('animate-card-in');
+
+        // Badges
+        const catMeta = CATEGORY_META[currentCard.category] || CATEGORY_META.tech;
+        const statusMeta = STATUS_META[currentCard.status] || STATUS_META.new;
+
+        const catBadge = document.getElementById('card-category-badge');
+        catBadge.textContent = catMeta.label;
+        catBadge.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide uppercase ${catMeta.badgeClass}`;
+
+        const statusBadge = document.getElementById('card-status-badge');
+        statusBadge.textContent = statusMeta.label;
+        statusBadge.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold ${statusMeta.badgeClass}`;
+
+        renderStreakDots(currentCard);
+
+        // Prompt & Answer based on direction
+        const isFrToEn = settings.direction === 'fr-en';
+        document.getElementById('card-prompt-lang').textContent = isFrToEn ? 'Français' : 'Anglais';
+        document.getElementById('card-prompt').textContent = isFrToEn ? currentCard.fr : currentCard.en;
+        document.getElementById('card-answer').textContent = isFrToEn ? currentCard.en : currentCard.fr;
+
+        // Example & Note
+        const exampleBox = document.getElementById('card-example-box');
+        if (currentCard.example) {
+          exampleBox.classList.remove('hidden');
+          document.getElementById('card-example').textContent = `"${currentCard.example}"`;
+        } else {
+          exampleBox.classList.add('hidden');
+        }
+
+        const noteEl = document.getElementById('card-note');
+        if (currentCard.note) {
+          noteEl.classList.remove('hidden');
+          noteEl.textContent = `💡 ${currentCard.note}`;
+        } else {
+          noteEl.classList.add('hidden');
+        }
+
+        // Reveal state
+        const backEl = document.getElementById('card-back');
+        const hintEl = document.getElementById('card-tap-hint');
+        if (isRevealed) {
+          backEl.classList.remove('hidden');
+          hintEl.classList.add('hidden');
+          revealBtn.classList.add('hidden');
+          evalBtns.classList.remove('hidden');
+        } else {
+          backEl.classList.add('hidden');
+          hintEl.classList.remove('hidden');
+          revealBtn.classList.remove('hidden');
+          evalBtns.classList.add('hidden');
+        }
+      }
+
+      function revealCard() {
+        if (!currentCard || isRevealed) return;
+        isRevealed = true;
+        document.getElementById('card-back').classList.remove('hidden');
+        document.getElementById('card-tap-hint').classList.add('hidden');
+        document.getElementById('reveal-btn').classList.add('hidden');
+        document.getElementById('eval-buttons').classList.remove('hidden');
+      }
+
+      function renderCategoryPills() {
+        document.querySelectorAll('.cat-pill').forEach((btn) => {
+          const active = btn.dataset.cat === settings.activeCategory;
+          btn.className = `cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            active
+              ? 'bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-600/20'
+              : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+          }`;
+        });
+        document.getElementById('direction-label').textContent = settings.direction === 'fr-en' ? 'FR → EN' : 'EN → FR';
+      }
+
+      /* -------------------- RENDERING: LIBRARY -------------------- */
+      function renderLibrary() {
+        const search = document.getElementById('lib-search').value.trim().toLowerCase();
+        const catFilter = document.getElementById('lib-cat-filter').value;
+        const statusFilter = document.getElementById('lib-status-filter').value;
+
+        const filtered = words.filter((w) => {
+          if (catFilter !== 'all' && w.category !== catFilter) return false;
+          if (statusFilter !== 'all' && w.status !== statusFilter) return false;
+          if (search && !w.fr.toLowerCase().includes(search) && !w.en.toLowerCase().includes(search)) return false;
+          return true;
+        });
+
+        document.getElementById('lib-total-subtitle').textContent = `${filtered.length} mot${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''} sur ${words.length}`;
+
+        const list = document.getElementById('lib-list');
+        list.innerHTML = '';
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 text-center text-sm text-zinc-500">Aucun mot ne correspond à ta recherche.</div>`;
+          return;
+        }
+
+        filtered.forEach((w) => {
+          const catMeta = CATEGORY_META[w.category] || CATEGORY_META.tech;
+          const statusMeta = STATUS_META[w.status] || STATUS_META.new;
+
+          const item = document.createElement('div');
+          item.className = 'bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          item.innerHTML = `
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-white text-sm sm:text-base">${escapeHtml(w.fr)}</span>
+                <span class="text-zinc-600">→</span>
+                <span class="font-semibold text-indigo-400 text-sm sm:text-base">${escapeHtml(w.en)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${catMeta.badgeClass}">${catMeta.label}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${statusMeta.badgeClass}">${statusMeta.label}${w.status === 'learning' ? ` (${w.streak}/${settings.threshold})` : ''}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+              <button data-action="speak" data-id="${w.id}" title="Écouter" class="p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+              </button>
+              <button data-action="reset" data-id="${w.id}" title="Remettre à Nouveau" class="p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+              </button>
+              <button data-action="edit" data-id="${w.id}" title="Modifier" class="p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
+              </button>
+              <button data-action="delete" data-id="${w.id}" title="Supprimer" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+              </button>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* -------------------- RENDERING: SETTINGS -------------------- */
+      function renderSettings() {
+        document.querySelectorAll('.threshold-btn').forEach((btn) => {
+          const active = Number(btn.dataset.val) === settings.threshold;
+          btn.className = `threshold-btn py-2.5 rounded-xl border text-sm font-semibold transition-all ${
+            active
+              ? 'bg-indigo-600 border-indigo-500 text-white'
+              : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+          }`;
+        });
+
+        document.getElementById('weight-new').value = settings.weights.new;
+        document.getElementById('weight-new-val').textContent = `${settings.weights.new}%`;
+        document.getElementById('weight-learning').value = settings.weights.learning;
+        document.getElementById('weight-learning-val').textContent = `${settings.weights.learning}%`;
+        document.getElementById('weight-learned').value = settings.weights.learned;
+        document.getElementById('weight-learned-val').textContent = `${settings.weights.learned}%`;
+      }
+
+      /* -------------------- NAVIGATION -------------------- */
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
+            active ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
+          }`;
+        });
+
+        document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors ${
+            active ? 'text-indigo-400' : 'text-zinc-500'
+          }`;
+        });
+
+        if (tabName === 'library') renderLibrary();
+        if (tabName === 'settings') renderSettings();
+        if (tabName === 'review') {
+          updateStatsUI();
+          if (!currentCard) drawNextCard();
+        }
+      }
+
+      /* -------------------- MODALS -------------------- */
+      function openWordModal(word = null) {
+        document.getElementById('modal-title').textContent = word ? 'Modifier le mot' : 'Ajouter un mot';
+        document.getElementById('word-id').value = word ? word.id : '';
+        document.getElementById('word-fr').value = word ? word.fr : '';
+        document.getElementById('word-en').value = word ? word.en : '';
+        document.getElementById('word-category').value = word ? word.category : 'tech';
+        document.getElementById('word-example').value = word ? word.example : '';
+        document.getElementById('word-note').value = word ? word.note : '';
+        document.getElementById('word-modal').classList.remove('hidden');
+        document.getElementById('word-fr').focus();
+      }
+
+      function closeWordModal() {
+        document.getElementById('word-modal').classList.add('hidden');
+      }
+
+      function openConfirmDelete(word) {
+        pendingDeleteId = word.id;
+        document.getElementById('confirm-modal-text').textContent = `"${word.fr} → ${word.en}" sera définitivement supprimé de ta bibliothèque.`;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirmDelete() {
+        pendingDeleteId = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+      }
+
+      /* -------------------- BATCH JSON IMPORT -------------------- */
+      function handleBatchImport() {
+        const input = document.getElementById('json-import-input');
+        const feedback = document.getElementById('import-feedback');
+        const raw = input.value.trim();
+
+        if (!raw) {
+          feedback.textContent = 'Colle un tableau JSON avant d\'importer.';
+          feedback.className = 'text-xs font-medium text-amber-400';
+          return;
+        }
+
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) {
+            throw new Error('Le JSON doit être un tableau [...]');
+          }
+
+          const existingKeys = new Set(
+            words.map((w) => `${w.en.trim().toLowerCase()}||${w.fr.trim().toLowerCase()}`)
+          );
+
+          let added = 0;
+          let skipped = 0;
+
+          for (const item of parsed) {
+            if (!item || !item.fr || !item.en) {
+              skipped++;
+              continue;
+            }
+            const fr = String(item.fr).trim();
+            const en = String(item.en).trim();
+            const key = `${en.toLowerCase()}||${fr.toLowerCase()}`;
+
+            if (existingKeys.has(key)) {
+              skipped++;
+              continue;
+            }
+
+            const validCat = ['tech', 'linking', 'expressions'].includes(item.category)
+              ? item.category
+              : 'tech';
+
+            words.push({
+              id: generateId(),
+              fr,
+              en,
+              category: validCat,
+              example: item.example ? String(item.example).trim() : '',
+              note: item.note ? String(item.note).trim() : '',
+              status: 'new',
+              streak: 0,
+            });
+            existingKeys.add(key);
+            added++;
+          }
+
+          saveWords();
+          updateStatsUI();
+          input.value = '';
+          feedback.textContent = `${added} mot${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}, ${skipped} doublon${skipped > 1 ? 's' : ''} ignoré${skipped > 1 ? 's' : ''}.`;
+          feedback.className = 'text-xs font-medium text-emerald-400';
+          showToast(`${added} mots importés`);
+        } catch (err) {
+          feedback.textContent = `JSON invalide : ${err.message}`;
+          feedback.className = 'text-xs font-medium text-rose-400';
+        }
+      }
+
+      /* -------------------- EVENT LISTENERS -------------------- */
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Reset session counter
+        document.getElementById('reset-session-btn').addEventListener('click', () => {
+          sessionCount = 0;
+          saveSession();
+          updateStatsUI();
+          showToast('Compteur de session réinitialisé');
+        });
+
+        // Category pills
+        document.querySelectorAll('.cat-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            settings.activeCategory = btn.dataset.cat;
+            saveSettings();
+            renderCategoryPills();
+            updateStatsUI();
+            drawNextCard();
+          });
+        });
+
+        // Direction toggle
+        document.getElementById('direction-toggle').addEventListener('click', () => {
+          settings.direction = settings.direction === 'fr-en' ? 'en-fr' : 'fr-en';
+          saveSettings();
+          renderCategoryPills();
+          renderCard();
+        });
+
+        // Flashcard tap & reveal
+        document.getElementById('flashcard').addEventListener('click', (e) => {
+          if (e.target.closest('#speak-btn')) return;
+          if (!isRevealed) revealCard();
+        });
+        document.getElementById('reveal-btn').addEventListener('click', revealCard);
+
+        // Speak button
+        document.getElementById('speak-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (currentCard) speakEnglish(currentCard.en);
+        });
+
+        // Evaluation buttons
+        document.getElementById('btn-wrong').addEventListener('click', () => evaluateCard(false));
+        document.getElementById('btn-right').addEventListener('click', () => evaluateCard(true));
+
+        // Keyboard shortcuts on desktop
+        document.addEventListener('keydown', (e) => {
+          if (activeTab !== 'review') return;
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+          if (!document.getElementById('word-modal').classList.contains('hidden')) return;
+
+          if (e.code === 'Space' || e.code === 'Enter') {
+            if (!isRevealed) {
+              e.preventDefault();
+              revealCard();
+            }
+          } else if (isRevealed && (e.code === 'ArrowLeft' || e.key === '1')) {
+            e.preventDefault();
+            evaluateCard(false);
+          } else if (isRevealed && (e.code === 'ArrowRight' || e.key === '2')) {
+            e.preventDefault();
+            evaluateCard(true);
+          }
+        });
+
+        // Library filters
+        document.getElementById('lib-search').addEventListener('input', renderLibrary);
+        document.getElementById('lib-cat-filter').addEventListener('change', renderLibrary);
+        document.getElementById('lib-status-filter').addEventListener('change', renderLibrary);
+
+        // Library actions delegation
+        document.getElementById('lib-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const word = words.find((w) => w.id === id);
+          if (!word) return;
+
+          if (action === 'speak') {
+            speakEnglish(word.en);
+          } else if (action === 'edit') {
+            openWordModal(word);
+          } else if (action === 'delete') {
+            openConfirmDelete(word);
+          } else if (action === 'reset') {
+            word.status = 'new';
+            word.streak = 0;
+            saveWords();
+            renderLibrary();
+            updateStatsUI();
+            showToast('Statut remis à Nouveau');
+          }
+        });
+
+        // Add/Edit Modal
+        document.getElementById('open-add-modal-btn').addEventListener('click', () => openWordModal());
+        document.getElementById('close-word-modal').addEventListener('click', closeWordModal);
+        document.getElementById('cancel-word-modal').addEventListener('click', closeWordModal);
+        document.getElementById('word-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('word-id').value;
+          const fr = document.getElementById('word-fr').value.trim();
+          const en = document.getElementById('word-en').value.trim();
+          const category = document.getElementById('word-category').value;
+          const example = document.getElementById('word-example').value.trim();
+          const note = document.getElementById('word-note').value.trim();
+
+          if (!fr || !en) return;
+
+          if (id) {
+            const existing = words.find((w) => w.id === id);
+            if (existing) {
+              existing.fr = fr;
+              existing.en = en;
+              existing.category = category;
+              existing.example = example;
+              existing.note = note;
+            }
+            showToast('Mot mis à jour');
+          } else {
+            words.unshift({
+              id: generateId(),
+              fr,
+              en,
+              category,
+              example,
+              note,
+              status: 'new',
+              streak: 0,
+            });
+            showToast('Mot ajouté');
+          }
+
+          saveWords();
+          closeWordModal();
+          renderLibrary();
+          updateStatsUI();
+        });
+
+        // Confirm Delete Modal
+        document.getElementById('cancel-confirm-btn').addEventListener('click', closeConfirmDelete);
+        document.getElementById('accept-confirm-btn').addEventListener('click', () => {
+          if (pendingDeleteId) {
+            words = words.filter((w) => w.id !== pendingDeleteId);
+            if (currentCard && currentCard.id === pendingDeleteId) {
+              currentCard = null;
+            }
+            saveWords();
+            renderLibrary();
+            updateStatsUI();
+            showToast('Mot supprimé');
+          }
+          closeConfirmDelete();
+        });
+
+        // Batch Import & Format Helper
+        document.getElementById('run-import-btn').addEventListener('click', handleBatchImport);
+        document.getElementById('copy-json-format-btn').addEventListener('click', () => {
+          const template = JSON.stringify(
+            [
+              {
+                fr: 'mot ou expression en français',
+                en: 'English translation',
+                category: 'tech',
+                example: 'Example sentence in English.',
+                note: 'Optionnel : nuance ou contexte',
+              },
+            ],
+            null,
+            2
+          );
+          copyTextToClipboard(template);
+        });
+
+        // Settings: Threshold
+        document.querySelectorAll('.threshold-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            settings.threshold = Number(btn.dataset.val);
+            saveSettings();
+            renderSettings();
+            if (currentCard) renderStreakDots(currentCard);
+            showToast(`Seuil réglé sur ${settings.threshold} validations`);
+          });
+        });
+
+        // Settings: Weights
+        ['new', 'learning', 'learned'].forEach((key) => {
+          const slider = document.getElementById(`weight-${key}`);
+          slider.addEventListener('input', () => {
+            settings.weights[key] = Number(slider.value);
+            document.getElementById(`weight-${key}-val`).textContent = `${slider.value}%`;
+            saveSettings();
+          });
+        });
+
+        document.getElementById('reset-weights-btn').addEventListener('click', () => {
+          settings.weights = { new: 30, learning: 50, learned: 20 };
+          saveSettings();
+          renderSettings();
+          showToast('Probabilités réinitialisées (30 / 50 / 20)');
+        });
+
+        // Backup Export / Copy / Restore
+        document.getElementById('export-file-btn').addEventListener('click', () => {
+          const payload = JSON.stringify({ words, settings, sessionCount }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `vocabinge-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Sauvegarde téléchargée');
+        });
+
+        document.getElementById('copy-backup-btn').addEventListener('click', () => {
+          const payload = JSON.stringify({ words, settings, sessionCount }, null, 2);
+          copyTextToClipboard(payload);
+        });
+
+        document.getElementById('restore-file-input').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (!Array.isArray(data.words)) throw new Error('Format de sauvegarde invalide');
+              words = data.words;
+              if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+              if (typeof data.sessionCount === 'number') sessionCount = data.sessionCount;
+              saveWords();
+              saveSettings();
+              saveSession();
+              renderCategoryPills();
+              renderSettings();
+              updateStatsUI();
+              drawNextCard();
+              showToast('Sauvegarde restaurée avec succès');
+            } catch (err) {
+              showToast('Erreur lors de la restauration du fichier');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      /* -------------------- INIT -------------------- */
+      loadState();
+      bindEvents();
+      renderCategoryPills();
+      updateStatsUI();
+      switchTab('review');
+      drawNextCard();
+    })();
+  </script>
+</body>
+</html>
