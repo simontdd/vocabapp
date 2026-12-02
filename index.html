@@ -134,7 +134,7 @@
         </div>
       </div>
 
-      <!-- Category Filter Pills & Direction Toggle -->
+      <!-- Category Filter Pills, Mode & Direction Toggles -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <button data-cat="all" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all">Tout</button>
@@ -143,12 +143,25 @@
           <button data-cat="expressions" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all">Équivalents FR→EN</button>
         </div>
 
-        <button id="direction-toggle" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors">
-          <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-          </svg>
-          <span id="direction-label">FR → EN</span>
-        </button>
+        <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <button id="mode-toggle" title="Changer de mode (Flashcard / Écrire)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors">
+            <svg id="mode-icon-flashcard" class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <svg id="mode-icon-type" class="hidden w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+            </svg>
+            <span id="mode-label">Flashcard</span>
+          </button>
+
+          <button id="direction-toggle" title="Sens de traduction (FR → EN / EN → FR / Mixte)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-semibold text-zinc-300 transition-colors">
+            <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+            </svg>
+            <span id="direction-label">Mixte</span>
+          </button>
+        </div>
       </div>
 
       <!-- Flashcard Container -->
@@ -175,11 +188,35 @@
             <!-- Prompt -->
             <div>
               <p id="card-prompt-lang" class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold mb-2">Français</p>
-              <h1 id="card-prompt" class="text-2xl sm:text-3xl font-bold text-white leading-snug tracking-tight"></h1>
+              <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                <h1 id="card-prompt" class="text-2xl sm:text-3xl font-bold text-white leading-snug tracking-tight"></h1>
+                <button id="speak-prompt-btn" type="button" title="Écouter la prononciation (EN)" class="hidden p-2 rounded-xl bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 active:scale-95 transition-all">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                  </svg>
+                </button>
+              </div>
             </div>
+
+            <!-- Typing Input Area (Mode Écrire) -->
+            <form id="type-answer-form" class="hidden pt-1 max-w-md mx-auto">
+              <input
+                id="type-answer-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Écris la traduction..."
+                class="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-zinc-700/80 text-base text-white placeholder-zinc-500 text-center focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+              />
+            </form>
 
             <!-- Revealed Back Content -->
             <div id="card-back" class="hidden pt-5 border-t border-zinc-800/90 space-y-4 animate-fade-in">
+              <!-- Feedback banner for Typing mode -->
+              <div id="typed-feedback" class="hidden rounded-2xl px-3.5 py-2.5 text-sm font-medium border"></div>
+
               <div class="flex items-center justify-center gap-2.5 flex-wrap">
                 <p id="card-answer" class="text-2xl sm:text-3xl font-bold text-indigo-400 leading-snug"></p>
                 <button id="speak-btn" type="button" title="Écouter la prononciation (EN)" class="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 active:scale-95 transition-all">
@@ -208,10 +245,20 @@
 
         <!-- Action Buttons -->
         <div class="mt-4">
-          <!-- Reveal Button -->
+          <!-- Reveal Button (Flashcard mode) -->
           <button id="reveal-btn" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-indigo-600/25 transition-all">
             Voir la réponse
           </button>
+
+          <!-- Typing Mode Action Buttons (Before reveal) -->
+          <div id="type-actions" class="hidden space-y-2">
+            <button id="check-answer-btn" type="button" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-indigo-600/25 transition-all">
+              Vérifier
+            </button>
+            <button id="skip-reveal-btn" type="button" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 font-medium text-sm transition-all">
+              Voir la réponse
+            </button>
+          </div>
 
           <!-- Evaluation Buttons (Shown after reveal) -->
           <div id="eval-buttons" class="hidden grid grid-cols-2 gap-3">
@@ -481,7 +528,8 @@
       const DEFAULT_SETTINGS = {
         threshold: 4,
         weights: { new: 30, learning: 50, learned: 20 },
-        direction: 'fr-en', // 'fr-en' | 'en-fr'
+        direction: 'mixed', // 'fr-en' | 'en-fr' | 'mixed'
+        reviewMode: 'flashcard', // 'flashcard' | 'type'
         activeCategory: 'all',
       };
 
@@ -534,7 +582,9 @@
       let settings = structuredClone(DEFAULT_SETTINGS);
       let sessionCount = 0;
       let currentCard = null;
+      let currentCardDirection = 'fr-en'; // Resolved per card ('fr-en' | 'en-fr')
       let isRevealed = false;
+      let lastTypedResult = null; // null | true | false
       let recentIds = []; // Cooldown queue of last 2-3 cards
       let activeTab = 'review';
       let pendingDeleteId = null;
@@ -661,6 +711,92 @@
         return words.filter((w) => w.category === settings.activeCategory);
       }
 
+      function resolveCardDirection() {
+        if (settings.direction === 'mixed') {
+          return Math.random() < 0.5 ? 'fr-en' : 'en-fr';
+        }
+        return settings.direction === 'en-fr' ? 'en-fr' : 'fr-en';
+      }
+
+      /* -------------------- TYPING MODE ANSWER CHECKER -------------------- */
+      function normalizeAnswer(str) {
+        return String(str)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[’‘`]/g, "'")
+          .replace(/[-–—]/g, ' ')
+          .replace(/[^a-z0-9'\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function getAcceptedAnswers(raw) {
+        const accepted = new Set();
+        const addVariant = (s) => {
+          const norm = normalizeAnswer(s);
+          if (norm) accepted.add(norm);
+          const noApos = norm.replace(/'/g, '');
+          if (noApos) accepted.add(noApos);
+        };
+
+        addVariant(raw);
+        addVariant(raw.replace(/\(.*?\)/g, ' '));
+
+        for (const part of raw.split('/')) {
+          addVariant(part);
+          addVariant(part.replace(/\(.*?\)/g, ' '));
+          // Accept parenthetical acronyms like (PoC)
+          const matches = part.match(/\(([^)]+)\)/g);
+          if (matches) {
+            for (const m of matches) {
+              const inner = m.slice(1, -1).trim();
+              if (/[A-Z]{2,}|[A-Z][a-z]+[A-Z]/.test(inner)) {
+                addVariant(inner);
+              }
+            }
+          }
+        }
+        return accepted;
+      }
+
+      function checkTypedAnswer(userInput, expectedRaw) {
+        const normUser = normalizeAnswer(userInput);
+        if (!normUser) return false;
+        const accepted = getAcceptedAnswers(expectedRaw);
+        return accepted.has(normUser) || accepted.has(normUser.replace(/'/g, ''));
+      }
+
+      function submitTypedAnswer() {
+        if (!currentCard || isRevealed) return;
+        const inputEl = document.getElementById('type-answer-input');
+        const feedbackEl = document.getElementById('typed-feedback');
+        const userVal = inputEl.value.trim();
+        inputEl.blur();
+
+        if (!userVal) {
+          lastTypedResult = null;
+          feedbackEl.classList.add('hidden');
+          revealCard();
+          return;
+        }
+
+        const expected = currentCardDirection === 'fr-en' ? currentCard.en : currentCard.fr;
+        const isCorrect = checkTypedAnswer(userVal, expected);
+        lastTypedResult = isCorrect;
+
+        feedbackEl.classList.remove('hidden');
+        if (isCorrect) {
+          feedbackEl.className = 'rounded-2xl px-3.5 py-2.5 text-sm font-medium border bg-emerald-500/15 border-emerald-500/30 text-emerald-300';
+          feedbackEl.textContent = `✓ Bonne réponse ! (« ${userVal} »)`;
+        } else {
+          feedbackEl.className = 'rounded-2xl px-3.5 py-2.5 text-sm font-medium border bg-rose-500/15 border-rose-500/30 text-rose-300';
+          feedbackEl.textContent = `✕ Ta réponse : « ${userVal} »`;
+        }
+
+        revealCard();
+      }
+
       function drawNextCard() {
         const pool = getFilteredWords();
         if (pool.length === 0) {
@@ -710,7 +846,9 @@
 
         const bucket = groups[chosenStatus];
         currentCard = bucket[Math.floor(Math.random() * bucket.length)];
+        currentCardDirection = resolveCardDirection();
         isRevealed = false;
+        lastTypedResult = null;
         renderCard();
       }
 
@@ -781,16 +919,33 @@
         }
       }
 
+      function updateEvalButtonHighlight() {
+        const btnWrong = document.getElementById('btn-wrong');
+        const btnRight = document.getElementById('btn-right');
+        btnWrong.classList.remove('ring-2', 'ring-rose-400/70', 'bg-rose-500/25');
+        btnRight.classList.remove('ring-2', 'ring-emerald-400/70', 'bg-emerald-500/30');
+        if (lastTypedResult === true) {
+          btnRight.classList.add('ring-2', 'ring-emerald-400/70', 'bg-emerald-500/30');
+        } else if (lastTypedResult === false) {
+          btnWrong.classList.add('ring-2', 'ring-rose-400/70', 'bg-rose-500/25');
+        }
+      }
+
       function renderCard() {
         const emptyEl = document.getElementById('empty-deck');
         const cardEl = document.getElementById('flashcard');
         const revealBtn = document.getElementById('reveal-btn');
+        const typeActions = document.getElementById('type-actions');
         const evalBtns = document.getElementById('eval-buttons');
+        const typeForm = document.getElementById('type-answer-form');
+        const typeInput = document.getElementById('type-answer-input');
+        const feedbackEl = document.getElementById('typed-feedback');
 
         if (!currentCard) {
           emptyEl.classList.remove('hidden');
           cardEl.classList.add('hidden');
           revealBtn.classList.add('hidden');
+          typeActions.classList.add('hidden');
           evalBtns.classList.add('hidden');
           return;
         }
@@ -817,11 +972,16 @@
 
         renderStreakDots(currentCard);
 
-        // Prompt & Answer based on direction
-        const isFrToEn = settings.direction === 'fr-en';
+        // Prompt & Answer based on resolved card direction
+        const isFrToEn = currentCardDirection === 'fr-en';
+        const isTypeMode = settings.reviewMode === 'type';
         document.getElementById('card-prompt-lang').textContent = isFrToEn ? 'Français' : 'Anglais';
         document.getElementById('card-prompt').textContent = isFrToEn ? currentCard.fr : currentCard.en;
         document.getElementById('card-answer').textContent = isFrToEn ? currentCard.en : currentCard.fr;
+
+        // Show audio pronunciation button next to whichever side is English
+        document.getElementById('speak-prompt-btn').classList.toggle('hidden', isFrToEn);
+        document.getElementById('speak-btn').classList.toggle('hidden', !isFrToEn);
 
         // Example & Note
         const exampleBox = document.getElementById('card-example-box');
@@ -840,19 +1000,39 @@
           noteEl.classList.add('hidden');
         }
 
-        // Reveal state
+        // Reveal & Mode state
         const backEl = document.getElementById('card-back');
         const hintEl = document.getElementById('card-tap-hint');
+
         if (isRevealed) {
           backEl.classList.remove('hidden');
           hintEl.classList.add('hidden');
+          typeForm.classList.add('hidden');
           revealBtn.classList.add('hidden');
+          typeActions.classList.add('hidden');
           evalBtns.classList.remove('hidden');
+          cardEl.classList.remove('cursor-pointer');
+          updateEvalButtonHighlight();
         } else {
           backEl.classList.add('hidden');
-          hintEl.classList.remove('hidden');
-          revealBtn.classList.remove('hidden');
           evalBtns.classList.add('hidden');
+          feedbackEl.classList.add('hidden');
+          typeInput.value = '';
+          typeInput.placeholder = isFrToEn ? 'Écris la traduction en anglais...' : 'Écris la traduction en français...';
+
+          if (isTypeMode) {
+            hintEl.classList.add('hidden');
+            typeForm.classList.remove('hidden');
+            revealBtn.classList.add('hidden');
+            typeActions.classList.remove('hidden');
+            cardEl.classList.remove('cursor-pointer');
+          } else {
+            hintEl.classList.remove('hidden');
+            typeForm.classList.add('hidden');
+            revealBtn.classList.remove('hidden');
+            typeActions.classList.add('hidden');
+            cardEl.classList.add('cursor-pointer');
+          }
         }
       }
 
@@ -861,8 +1041,12 @@
         isRevealed = true;
         document.getElementById('card-back').classList.remove('hidden');
         document.getElementById('card-tap-hint').classList.add('hidden');
+        document.getElementById('type-answer-form').classList.add('hidden');
         document.getElementById('reveal-btn').classList.add('hidden');
+        document.getElementById('type-actions').classList.add('hidden');
         document.getElementById('eval-buttons').classList.remove('hidden');
+        document.getElementById('flashcard').classList.remove('cursor-pointer');
+        updateEvalButtonHighlight();
       }
 
       function renderCategoryPills() {
@@ -874,7 +1058,33 @@
               : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
           }`;
         });
-        document.getElementById('direction-label').textContent = settings.direction === 'fr-en' ? 'FR → EN' : 'EN → FR';
+
+        // Direction button label & styling
+        const dirLabels = {
+          'fr-en': 'FR → EN',
+          'en-fr': 'EN → FR',
+          mixed: 'Mixte ⇄',
+        };
+        document.getElementById('direction-label').textContent = dirLabels[settings.direction] || 'Mixte ⇄';
+        const dirBtn = document.getElementById('direction-toggle');
+        const isMixed = settings.direction === 'mixed';
+        dirBtn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${
+          isMixed
+            ? 'bg-indigo-500/15 border-indigo-500/35 text-indigo-300 hover:bg-indigo-500/20'
+            : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-300'
+        }`;
+
+        // Mode button label & styling
+        const isType = settings.reviewMode === 'type';
+        document.getElementById('mode-label').textContent = isType ? 'Écrire' : 'Flashcard';
+        document.getElementById('mode-icon-flashcard').classList.toggle('hidden', isType);
+        document.getElementById('mode-icon-type').classList.toggle('hidden', !isType);
+        const modeBtn = document.getElementById('mode-toggle');
+        modeBtn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${
+          isType
+            ? 'bg-indigo-500/15 border-indigo-500/35 text-indigo-300 hover:bg-indigo-500/20'
+            : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-300'
+        }`;
       }
 
       /* -------------------- RENDERING: LIBRARY -------------------- */
@@ -1116,23 +1326,61 @@
           });
         });
 
-        // Direction toggle
-        document.getElementById('direction-toggle').addEventListener('click', () => {
-          settings.direction = settings.direction === 'fr-en' ? 'en-fr' : 'fr-en';
+        // Mode toggle (Flashcard / Écrire)
+        document.getElementById('mode-toggle').addEventListener('click', () => {
+          settings.reviewMode = settings.reviewMode === 'type' ? 'flashcard' : 'type';
           saveSettings();
           renderCategoryPills();
+          if (!isRevealed) {
+            lastTypedResult = null;
+            renderCard();
+          }
+          showToast(settings.reviewMode === 'type' ? 'Mode Écriture activé' : 'Mode Flashcard activé');
+        });
+
+        // Direction toggle (FR → EN / EN → FR / Mixte)
+        document.getElementById('direction-toggle').addEventListener('click', () => {
+          const order = ['mixed', 'fr-en', 'en-fr'];
+          const nextIdx = (order.indexOf(settings.direction) + 1) % order.length;
+          settings.direction = order[nextIdx];
+          currentCardDirection = resolveCardDirection();
+          saveSettings();
+          renderCategoryPills();
+          if (!isRevealed) {
+            lastTypedResult = null;
+          }
           renderCard();
+          const toastLabels = { mixed: 'Sens Mixte (FR ⇄ EN)', 'fr-en': 'Sens FR → EN', 'en-fr': 'Sens EN → FR' };
+          showToast(toastLabels[settings.direction]);
         });
 
         // Flashcard tap & reveal
         document.getElementById('flashcard').addEventListener('click', (e) => {
-          if (e.target.closest('#speak-btn')) return;
+          if (e.target.closest('#speak-btn') || e.target.closest('#speak-prompt-btn') || e.target.closest('#type-answer-form')) return;
+          if (settings.reviewMode === 'type') return;
           if (!isRevealed) revealCard();
         });
         document.getElementById('reveal-btn').addEventListener('click', revealCard);
 
-        // Speak button
+        // Typing mode submit & skip
+        document.getElementById('type-answer-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          submitTypedAnswer();
+        });
+        document.getElementById('check-answer-btn').addEventListener('click', submitTypedAnswer);
+        document.getElementById('skip-reveal-btn').addEventListener('click', () => {
+          lastTypedResult = null;
+          document.getElementById('typed-feedback').classList.add('hidden');
+          document.getElementById('type-answer-input').blur();
+          revealCard();
+        });
+
+        // Speak buttons
         document.getElementById('speak-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (currentCard) speakEnglish(currentCard.en);
+        });
+        document.getElementById('speak-prompt-btn').addEventListener('click', (e) => {
           e.stopPropagation();
           if (currentCard) speakEnglish(currentCard.en);
         });
@@ -1148,9 +1396,12 @@
           if (!document.getElementById('word-modal').classList.contains('hidden')) return;
 
           if (e.code === 'Space' || e.code === 'Enter') {
-            if (!isRevealed) {
+            if (!isRevealed && settings.reviewMode !== 'type') {
               e.preventDefault();
               revealCard();
+            } else if (isRevealed && e.code === 'Enter' && lastTypedResult !== null) {
+              e.preventDefault();
+              evaluateCard(lastTypedResult);
             }
           } else if (isRevealed && (e.code === 'ArrowLeft' || e.key === '1')) {
             e.preventDefault();
